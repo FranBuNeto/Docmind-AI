@@ -55,6 +55,11 @@ def _is_retryable_provider_error(error: Exception) -> bool:
         return True
 
     message = str(error).lower()
+    if status_code == 413 and (
+        "rate_limit_exceeded" in message or "tokens per minute" in message
+    ):
+        return True
+
     model_unavailable = (
         "model not found",
         "model is not found",

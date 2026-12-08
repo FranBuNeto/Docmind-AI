@@ -11,8 +11,8 @@ ProviderName = Literal["gemini", "openai", "groq"]
 SUPPORTED_PROVIDERS = {"gemini", "openai", "groq"}
 MAX_FILE_BYTES = 20 * 1024 * 1024
 DEFAULT_FALLBACKS = (
+    "groq:openai/gpt-oss-20b,"
     "gemini:gemini-3.5-flash-lite,"
-    "groq:llama-3.3-70b-versatile,"
     "openai:gpt-4o-mini"
 )
 
@@ -101,7 +101,7 @@ class Settings:
                 "GROQ_BASE_URL", "https://api.groq.com/openai/v1"
             ).strip(),
             groq_model=os.getenv(
-                "GROQ_MODEL", "llama-3.3-70b-versatile"
+                "GROQ_MODEL", "openai/gpt-oss-20b"
             ).strip(),
             llm_fallbacks=_parse_fallbacks(fallback_value),
             allowed_origins=origins,
