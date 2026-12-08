@@ -36,16 +36,41 @@ const MODES = [
   { value: 'esg', label: 'Análise ESG', description: 'Impacto e sustentabilidade', icon: Leaf },
 ]
 
-function formatMarkdown(result, modeLabel) {
+const MODE_COPY = {
+  executive: {
+    title: 'Resumo executivo',
+    subtitle: 'Decisões, impactos e recomendações prioritárias',
+    summaryHeading: 'Resumo executivo',
+    pointsHeading: 'Pontos-chave',
+    pointsDescription: 'Achados e recomendações para apoiar decisões',
+  },
+  technical: {
+    title: 'Extração técnica',
+    subtitle: 'Escopo, especificações e achados técnicos',
+    summaryHeading: 'Síntese técnica',
+    pointsHeading: 'Dados e achados técnicos',
+    pointsDescription: 'Requisitos, métricas, dependências, riscos e lacunas',
+  },
+  esg: {
+    title: 'Análise ESG',
+    subtitle: 'Desempenho, indicadores e evidências por dimensão',
+    summaryHeading: 'Panorama ESG',
+    pointsHeading: 'Indicadores e evidências ESG',
+    pointsDescription: 'Resultados realizados, estimativas, metas e lacunas',
+  },
+}
+
+function formatMarkdown(result, modeValue) {
+  const modeCopy = MODE_COPY[modeValue] ?? MODE_COPY.executive
   return [
-    `# Análise DocMind AI — ${modeLabel}`,
+    `# Análise DocMind AI — ${modeCopy.title}`,
     '',
     `**Categoria:** ${result.categoria}`,
     '',
-    '## Resumo executivo',
+    `## ${modeCopy.summaryHeading}`,
     result.resumo,
     '',
-    '## Pontos-chave',
+    `## ${modeCopy.pointsHeading}`,
     ...result.pontos_chave.map((point) => `- ${point}`),
     '',
     `**Confiança estimada:** ${Math.round(result.nivel_confianca * 100)}%`,
@@ -82,6 +107,7 @@ function App() {
   const [modelCallStatus, setModelCallStatus] = useState('idle')
   const fileInputRef = useRef(null)
   const selectedMode = MODES.find((item) => item.value === mode) ?? MODES[0]
+  const displayedModeCopy = MODE_COPY[resultMode ?? mode] ?? MODE_COPY.executive
   const SelectedModeIcon = selectedMode.icon
 
   useEffect(() => {
@@ -101,10 +127,8 @@ function App() {
   }, [])
 
   const markdown = useMemo(
-    () => result
-      ? formatMarkdown(result, MODES.find((item) => item.value === resultMode)?.label ?? selectedMode.label)
-      : '',
-    [result, resultMode, selectedMode.label],
+    () => result ? formatMarkdown(result, resultMode ?? mode) : '',
+    [result, resultMode, mode],
   )
   const apiStatusLabels = {
     checking: 'Verificando API',
@@ -466,7 +490,7 @@ function App() {
                 </span>
                 <div>
                   <h3 className="font-semibold text-navy-950">Análise do documento</h3>
-                  <p className="text-xs text-slate-500">Resultado estruturado por IA</p>
+                  <p className="text-xs text-slate-500">{displayedModeCopy.subtitle}</p>
                 </div>
               </div>
               <div className="flex items-center gap-2">
@@ -541,7 +565,7 @@ function App() {
                   </div>
 
                   <div className="mt-6 border-t border-slate-100 pt-5">
-                    <h4 className="text-sm font-semibold text-navy-950">Resumo executivo</h4>
+                    <h4 className="text-sm font-semibold text-navy-950">{displayedModeCopy.summaryHeading}</h4>
                     <p className="mt-2.5 text-sm leading-7 text-slate-600">{result.resumo}</p>
                   </div>
                 </article>
@@ -549,8 +573,8 @@ function App() {
                 <article className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-card sm:p-6">
                   <div className="flex items-center justify-between gap-3">
                     <div>
-                      <h4 className="text-sm font-semibold text-navy-950">Pontos-chave</h4>
-                      <p className="mt-1 text-xs text-slate-500">Principais insights extraídos</p>
+                      <h4 className="text-sm font-semibold text-navy-950">{displayedModeCopy.pointsHeading}</h4>
+                      <p className="mt-1 text-xs text-slate-500">{displayedModeCopy.pointsDescription}</p>
                     </div>
                     <span className="rounded-lg bg-blue-50 p-2 text-blue-700">
                       <Clipboard size={17} />
