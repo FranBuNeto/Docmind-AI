@@ -2,6 +2,8 @@
 
 Assistente inteligente para análise, sumarização e classificação de documentos corporativos e técnicos. Esta PoC combina uma interface React responsiva com uma API FastAPI que extrai conteúdo de arquivos PDF/TXT e solicita análises estruturadas a provedores de modelos de linguagem.
 
+**Demonstração pública:** [docmind-ai-chi.vercel.app](https://docmind-ai-chi.vercel.app/)
+
 > **Status:** prova de conceito. A aplicação não oferece autenticação, autorização por usuário, armazenamento persistente de documentos nem garantias de disponibilidade para uso corporativo em produção.
 
 ## Funcionalidades
